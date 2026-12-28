@@ -6,7 +6,7 @@ Grundprinzip: **Bekannte Dienste werden automatisch bis zur Einwilligung angehal
 
 Was YAAKA Consent leistet:
 
-- Zwei Ebenen: Kurzhinweis mit „Nur notwendige“, „Alle akzeptieren“ (beide identisch gestaltet) und „Einstellungen“; darunter die Kategorien Notwendig, Präferenzen, Statistik, Marketing & externe Medien mit Beschreibung und Schalter.
+- Zwei Ebenen: Kurzhinweis mit „Nur notwendige“, „Alle akzeptieren“ (beide identisch gestaltet) und „Einstellungen“; darunter die Kategorien Notwendig, Präferenzen, Statistik, Marketing und Externe Medien mit Beschreibung und Schalter.
 - Blockiert Skripte bis zur Einwilligung (`type="text/plain" data-yc="…"`) und gibt sie in Dokumentreihenfolge frei. Externe Skripte ohne `async` werden abgewartet, sodass Bibliothek und Init-Code zuverlässig nacheinander laufen.
 - Blockiert iframes (`data-yc-src`) und zeigt einen Platzhalter mit „Inhalt einmal laden“ und „{Anbieter} immer erlauben“. Die dauerhafte Freigabe gilt nur für diesen Dienst, nicht für die ganze Kategorie.
 - Widerruf: Wird eine Kategorie oder ein Dienst zurückgenommen, löscht YAAKA Consent die zugehörigen Cookies (z. B. `_ga`, `_fbp`) und lädt die Seite neu, damit laufende Skripte und geladene iframes wirklich gestoppt werden.
@@ -14,7 +14,7 @@ Was YAAKA Consent leistet:
 - Nachweis: Jede Entscheidung bekommt eine Consent-ID und kann an einen eigenen Endpunkt gemeldet werden (`data-log-endpoint`).
 - Speichert die Entscheidung als Cookie und im localStorage, mit Ablauf und Versionsnummer. Für Ablehnungen kann eine eigene, kürzere Frist gesetzt werden.
 - Barrierefrei: `role="dialog"`, Fokus beim Öffnen auf dem Dialog (nicht auf „Akzeptieren“), Fokusfalle nur im modalen Zustand, Tastaturbedienung, Escape, `prefers-reduced-motion`.
-- Kontrollleuchten: Vier Leuchten im 2×2-Raster, eine pro Kategorie, zeigen im Banner, in den Einstellungen (live), im Wiederaufruf-Button und im Platzhalter den aktuellen Stand der Einwilligung.
+- Kontrollleuchten: Eine Leuchte pro Kategorie zeigt im Banner, in den Einstellungen (live), im Wiederaufruf-Button und im Platzhalter den aktuellen Stand der Einwilligung.
 - Robust gegen Seiten-CSS: eigene Klassen mit Präfix `yc-`, Schrift wird von der Website übernommen, Texte sind ASCII-sicher kodiert (keine Umlaut-Fehler bei fehlendem Zeichensatz-Header).
 - Deutsch und Englisch eingebaut, Farbe, Layout, Position und Dark Mode per Attribut.
 - Dezentes Label „Consent by YAAKA“ mit `rel="nofollow"` unten rechts im Banner.
@@ -65,8 +65,8 @@ Ein Link zum erneuten Öffnen gehört in den Footer:
 Zuverlässig blockiert werden nur iframes, bei denen `src` durch `data-yc-src` ersetzt ist. Nur dann verlässt vor der Einwilligung keine Anfrage den Browser.
 
 ```html
-<iframe data-yc-src="https://www.youtube-nocookie.com/embed/VIDEO_ID" data-yc="marketing" width="560" height="315"></iframe>
-<iframe data-yc-src="https://…" data-yc="marketing" data-yc-provider="Anbietername" data-yc-service="anbieter"></iframe>
+<iframe data-yc-src="https://www.youtube-nocookie.com/embed/VIDEO_ID" data-yc="media" width="560" height="315"></iframe>
+<iframe data-yc-src="https://…" data-yc="media" data-yc-provider="Anbietername" data-yc-service="anbieter"></iframe>
 ```
 
 In Webflow: Embed-Element statt des eingebauten Video- oder Map-Elements verwenden und `src` durch `data-yc-src` ersetzen.
@@ -75,7 +75,7 @@ Bekannte Anbieter (YouTube, Vimeo, Google Maps, OpenStreetMap, Meta, LinkedIn, C
 
 ## Webflow-Map-Element
 
-Das eingebaute Map-Element von Webflow lädt die Google Maps API (und Google Fonts) ohne Einwilligung. YAAKA Consent baut jedes `.w-widget-map` vor dem Start von webflow.js in eine Google-Maps-Einbettung um, die erst nach Einwilligung (Kategorie Marketing oder Dienst „Google Maps“) lädt. Position und Zoom werden aus dem Element übernommen; im Designer ändert sich nichts. Abschalten mit `data-webflow-maps="false"`.
+Das eingebaute Map-Element von Webflow lädt die Google Maps API (und Google Fonts) ohne Einwilligung. YAAKA Consent baut jedes `.w-widget-map` vor dem Start von webflow.js in eine Google-Maps-Einbettung um, die erst nach Einwilligung (Kategorie Externe Medien oder Dienst „Google Maps“) lädt. Position und Zoom werden aus dem Element übernommen; im Designer ändert sich nichts. Abschalten mit `data-webflow-maps="false"`.
 
 ## Automatisches Blockieren (ab v3.1)
 
@@ -89,7 +89,7 @@ YAAKA Consent erkennt bekannte Dienste an ihrer Adresse und hält sie bis zur Ei
 | Meta Pixel, LinkedIn Insight, TikTok, Pinterest, Microsoft Advertising | Marketing |
 | Microsoft Clarity, Hotjar, Matomo Cloud | Statistik |
 | HubSpot, Leadinfo/Leadfeeder | Marketing |
-| YouTube, Vimeo, Google Maps, Calendly, Meta- und LinkedIn-Einbettungen, OpenStreetMap | Marketing (mit Platzhalter) |
+| YouTube, Vimeo, Google Maps, Calendly, Meta- und LinkedIn-Einbettungen, OpenStreetMap | Externe Medien (mit Platzhalter) |
 | Google reCAPTCHA | Marketing (siehe Ausnahmen) |
 
 Das gilt für Skripte im HTML, für Inline-Snippets (GTM, Pixel) und für Skripte und iframes, die per JavaScript nachgeladen werden (etwa gtag.js aus GTM heraus). Nachgeladene Skripte werden vor dem Einfügen angehalten und später unverändert eingefügt, ihre `onload`-Handler bleiben erhalten.
@@ -139,7 +139,7 @@ Per API: `YC.audit()` liefert dieselbe Liste als Array. Empfehlung: vor jedem Li
 | `data-theme` | `light` | `light` oder `dark` |
 | `data-layout` | `box` | `box` (Karte), `bar` (Leiste unten), `modal` (zentriert mit Abdunklung) |
 | `data-position` | `bottom-right` | `bottom-right`, `bottom-left`, `bottom-center` (nur bei `box`) |
-| `data-categories` | `necessary,preferences,statistics,marketing` | Kategorien, die angezeigt werden |
+| `data-categories` | `necessary,preferences,statistics,marketing,media` | Kategorien, die angezeigt werden. Ohne `media` gehören externe Medien wie bis 3.1 zu Marketing |
 | `data-expiry-days` | `365` | Gültigkeit einer Einwilligung |
 | `data-reject-expiry-days` | wie `data-expiry-days` | Gültigkeit einer reinen Ablehnung, danach wird erneut gefragt |
 | `data-policy-version` | `1` | Bei Änderung wird erneut gefragt |
@@ -179,6 +179,25 @@ YC.audit();                // Prüfbefunde als Array
 YC.on(function (consent) { /* wird sofort und bei jeder Änderung aufgerufen */ });
 
 document.addEventListener('yc:consent', function (e) { console.log(e.detail.consent, e.detail.services); });
+```
+
+## Umstieg von 3.1 auf 3.2
+
+„Externe Medien“ (`media`) ist jetzt eine eigene Kategorie neben „Marketing“. Wer eine Karte sehen will, muss keine Werbung mehr zulassen.
+
+- **Frühere Entscheidungen gelten weiter.** Wer „Marketing & externe Medien“ erlaubt hatte, hat beides erlaubt; wer abgelehnt hatte, beides abgelehnt. Es wird nicht neu gefragt.
+- **Bekannte Dienste** (YouTube, Vimeo, Google Maps, OpenStreetMap, Calendly, Einbettungen von Meta und LinkedIn) wechseln von selbst.
+- **Von Hand markierte iframes** mit `data-yc="marketing"` warten weiter auf Marketing. Videos und Karten bitte auf `data-yc="media"` umstellen. Der Prüfmodus meldet sie.
+- **Eigenes `data-categories` ohne `media`:** alles bleibt wie bis 3.1, auch die Beschriftung „Marketing & externe Medien“.
+
+Behoben: In Chrome blieben gekennzeichnete iframes leer, wenn die Einwilligung von einem früheren Besuch stammte.
+
+## Verkleinerte Datei erzeugen
+
+Nach jeder Änderung an `public/yaaka-consent.js`, danach die Datei nach `dist/consent/` und `dist/webflow-cloud/` kopieren:
+
+```sh
+(echo '/*! YAAKA Consent v3.2.0 | MIT | yaaka.io */'; npx terser@5.51.4 public/yaaka-consent.js -c passes=2 -m -f ascii_only=true,comments=false) > public/yaaka-consent.min.js
 ```
 
 ## Deployment mit IONOS Deploy Now

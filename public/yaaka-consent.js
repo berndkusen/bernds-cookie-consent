@@ -1,5 +1,5 @@
 /*!
- * YAAKA Consent v3.1.1
+ * YAAKA Consent v3.2.0
  * Leichtgewichtiges, DSGVO-orientiertes Consent-Banner für Webflow und statische Seiten.
  * https://yaaka.io · MIT License
  *
@@ -18,7 +18,7 @@
  *   <script type="text/plain" data-yc="marketing">fbq('init', '...');</script>
  *
  * iframes blockieren (zuverlässig nur mit data-yc-src statt src):
- *   <iframe data-yc-src="https://www.youtube-nocookie.com/embed/..." data-yc="marketing"></iframe>
+ *   <iframe data-yc-src="https://www.youtube-nocookie.com/embed/..." data-yc="media"></iframe>
  *
  * Einstellungen erneut öffnen: beliebiges Element mit data-yc-open, z. B. Footer-Link.
  * Prüfmodus: Seite mit ?yc-audit aufrufen oder data-debug="true" setzen, Ergebnis in der Konsole.
@@ -27,7 +27,7 @@
   'use strict';
   if (window.YC && window.YC.__loaded) return;
 
-  var VERSION = '3.1.1';
+  var VERSION = '3.2.0';
   var BRAND_NAME = 'YAAKA';
   var BRAND_URL = 'https://yaaka.io';
 
@@ -71,9 +71,11 @@
     allow: (ds.allow || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean),
     logEndpoint: ds.logEndpoint || '',
     debug: bool(ds.debug, false) || /[?&]yc-audit\b/.test(location.search),
-    categories: (ds.categories || 'necessary,preferences,statistics,marketing').split(',').map(function (c) { return c.trim(); })
+    categories: (ds.categories || 'necessary,preferences,statistics,marketing,media').split(',').map(function (c) { return c.trim(); })
   };
   if (cfg.categories.indexOf('necessary') < 0) cfg.categories.unshift('necessary');
+  // Bis 3.1 gehörten externe Medien zu "marketing". Wer data-categories ohne "media" gesetzt hat, behält das so.
+  var MEDIA_IN_MARKETING = cfg.categories.indexOf('media') < 0;
 
   /* Cookies, die beim Widerruf einer Kategorie gelöscht werden (* = Platzhalter).
      Ergänzen per data-cookies="statistics:_pk_*,_pk_ses*;marketing:_ttp" */
@@ -115,7 +117,9 @@
         necessary: { label: 'Notwendig', desc: 'Erforderlich f\u00fcr Grundfunktionen wie Seitennavigation, Formulare und das Speichern dieser Einstellung.' },
         preferences: { label: 'Pr\u00e4ferenzen', desc: 'Erm\u00f6glichen das Merken von Einstellungen wie Sprache oder Region.' },
         statistics: { label: 'Statistik', desc: 'Helfen zu verstehen, wie Besucher die Website nutzen, z. B. durch Nutzungsanalysen.' },
-        marketing: { label: 'Marketing & externe Medien', desc: 'Werden von Drittanbietern gesetzt, z. B. f\u00fcr eingebettete Videos, Karten oder Werbung.' }
+        marketing: { label: 'Marketing', desc: 'Werden von Drittanbietern gesetzt, um Werbung auszuspielen und ihren Erfolg zu messen.' },
+        media: { label: 'Externe Medien', desc: 'Zeigen Inhalte externer Anbieter direkt auf der Seite, z. B. Videos, Karten oder Terminbuchungen. Dabei werden Daten an den Anbieter \u00fcbertragen.' },
+        marketingMedia: { label: 'Marketing & externe Medien', desc: 'Werden von Drittanbietern gesetzt, z. B. f\u00fcr eingebettete Videos, Karten oder Werbung.' }
       },
       ph: {
         eyebrow: 'Externer Inhalt',
@@ -144,7 +148,9 @@
         necessary: { label: 'Necessary', desc: 'Required for basic functions such as navigation, forms and storing this setting.' },
         preferences: { label: 'Preferences', desc: 'Allow the site to remember choices such as language or region.' },
         statistics: { label: 'Statistics', desc: 'Help us understand how visitors use the site, e.g. through usage analytics.' },
-        marketing: { label: 'Marketing & external media', desc: 'Set by third parties, e.g. for embedded videos, maps or advertising.' }
+        marketing: { label: 'Marketing', desc: 'Set by third parties to show advertising and measure how well it works.' },
+        media: { label: 'External media', desc: 'Show content from external providers directly on the page, e.g. videos, maps or appointment booking. This transfers data to the provider.' },
+        marketingMedia: { label: 'Marketing & external media', desc: 'Set by third parties, e.g. for embedded videos, maps or advertising.' }
       },
       ph: {
         eyebrow: 'External content',
@@ -155,6 +161,7 @@
     }
   };
   var T = I18N[cfg.lang] || I18N.de;
+  if (MEDIA_IN_MARKETING) T.cats.marketing = T.cats.marketingMedia;
 
   /* ------------------------------------------------------------------ */
   /* Hilfsfunktionen                                                     */
@@ -227,6 +234,8 @@
       var days = isRejection(obj.c, obj.s) ? cfg.rejectExpiryDays : cfg.expiryDays;
       if (obj.t && Date.now() - obj.t > days * 864e5) return null;
       obj.s = obj.s || {};
+      // Entscheidung aus 3.1: "Marketing & externe Medien" war dort ein Schalter und gilt für beides weiter
+      if (!MEDIA_IN_MARKETING && obj.c.media === undefined) obj.c.media = !!obj.c.marketing;
       return obj;
     } catch (e) { return null; }
   }
@@ -245,6 +254,7 @@
   }
   function allowed(cat) {
     if (cat === 'necessary') return true;
+    if (cat === 'media' && MEDIA_IN_MARKETING) cat = 'marketing';
     return !!(state && state.c && state.c[cat]);
   }
   function serviceAllowed(key) { return !!(state && state.s && state.s[key]); }
@@ -335,14 +345,14 @@
     { id: 'hubspot', name: 'HubSpot', cat: 'marketing', re: /js\.hs-scripts\.com|js\.hs-analytics\.net|js\.hs-banner\.com|js\.usemessages\.com|js\.hsadspixel\.net|js\.hsforms\.net|share\.hsforms\.com|meetings\.hubspot\.com/i },
     { id: 'leadinfo', name: 'Leadinfo / Leadfeeder', cat: 'marketing', inline: 1, re: /leadinfo\.net|lfeeder\.com|leadfeeder\.com|albacross\.com/i },
     { id: 'matomo-cloud', name: 'Matomo Cloud', cat: 'statistics', inline: 1, re: /\.matomo\.cloud\//i },
-    { id: 'youtube', name: 'YouTube', cat: 'marketing', re: /youtube(-nocookie)?\.com|youtu\.be|ytimg\.com/i },
-    { id: 'vimeo', name: 'Vimeo', cat: 'marketing', re: /player\.vimeo\.com|vimeo\.com\/video/i },
-    { id: 'google-maps', name: 'Google Maps', cat: 'marketing', re: /maps\.googleapis\.com|maps\.google\.|google\.[a-z.]+\/maps/i },
+    { id: 'youtube', name: 'YouTube', cat: 'media', re: /youtube(-nocookie)?\.com|youtu\.be|ytimg\.com/i },
+    { id: 'vimeo', name: 'Vimeo', cat: 'media', re: /player\.vimeo\.com|vimeo\.com\/video/i },
+    { id: 'google-maps', name: 'Google Maps', cat: 'media', re: /maps\.googleapis\.com|maps\.google\.|google\.[a-z.]+\/maps/i },
     { id: 'recaptcha', name: 'Google reCAPTCHA', cat: 'marketing', re: /google\.com\/recaptcha|gstatic\.com\/recaptcha|recaptcha\.net/i },
-    { id: 'calendly', name: 'Calendly', cat: 'marketing', re: /calendly\.com/i },
-    { id: 'meta-embed', name: 'Meta', cat: 'marketing', re: /facebook\.com\/(plugins|v\d)|instagram\.com\/(p|reel|embed)/i },
-    { id: 'linkedin-embed', name: 'LinkedIn', cat: 'marketing', re: /linkedin\.com\/embed/i },
-    { id: 'openstreetmap', name: 'OpenStreetMap', cat: 'marketing', re: /openstreetmap\.org/i }
+    { id: 'calendly', name: 'Calendly', cat: 'media', re: /calendly\.com/i },
+    { id: 'meta-embed', name: 'Meta', cat: 'media', re: /facebook\.com\/(plugins|v\d)|instagram\.com\/(p|reel|embed)/i },
+    { id: 'linkedin-embed', name: 'LinkedIn', cat: 'media', re: /linkedin\.com\/embed/i },
+    { id: 'openstreetmap', name: 'OpenStreetMap', cat: 'media', re: /openstreetmap\.org/i }
   ];
   function findService(str, inline) {
     if (!str) return null;
@@ -500,7 +510,7 @@
   /* Kontrollleuchten: eine Leuchte pro Kategorie                        */
   /* ------------------------------------------------------------------ */
   function ledsHtml(small, wantCat) {
-    return '<span class="yc-leds' + (small ? ' yc-leds-sm' : '') + '" aria-hidden="true">' +
+    return '<span class="yc-leds' + (small ? ' yc-leds-sm' : '') + (cfg.categories.length > 4 ? ' yc-leds-3' : '') + '" aria-hidden="true">' +
       cfg.categories.map(function (k) {
         return '<span class="yc-led' + (k === wantCat ? ' yc-want' : '') + '" data-yc-led="' + esc(k) + '"></span>';
       }).join('') + '</span>';
@@ -554,10 +564,17 @@
     showPlaceholder(f);
   }
 
+  function setFrameSrc(f) {
+    if (f.getAttribute('src') !== f.__yc.src) f.setAttribute('src', f.__yc.src);
+  }
   function loadIframe(f) {
     if (!f.__yc || f.__yc.loaded) return;
     f.__yc.loaded = true;
-    if (f.getAttribute('src') !== f.__yc.src) f.setAttribute('src', f.__yc.src);
+    // Solange der Browser die Seite noch aufbaut, ruft uns der MutationObserver auf, während das iframe
+    // gerade eingefügt wird. Chrome verwirft eine Adresse, die in diesem Moment gesetzt wird, und das
+    // iframe bleibt leer. Einen Schritt später lädt es.
+    if (document.readyState === 'loading') setTimeout(function () { setFrameSrc(f); }, 0);
+    else setFrameSrc(f);
     if (f.__yc.ph && f.__yc.ph.parentNode) f.__yc.ph.parentNode.removeChild(f.__yc.ph);
     f.style.display = f.__yc.display || '';
   }
@@ -616,7 +633,7 @@
       if (!el.getBoundingClientRect().height) el.style.height = (h || 400) + 'px';
       var f = document.createElement('iframe');
       f.setAttribute('data-yc-src', 'https://maps.google.com/maps?q=' + encodeURIComponent(ll) + '&z=' + encodeURIComponent(z) + '&hl=' + cfg.lang + '&output=embed');
-      f.setAttribute('data-yc', 'marketing');
+      f.setAttribute('data-yc', 'media');
       f.setAttribute('data-yc-provider', 'Google Maps');
       f.setAttribute('data-yc-service', 'google-maps');
       f.setAttribute('title', title);
@@ -732,7 +749,8 @@
       if (!src || src === 'about:blank' || !isExternal(src)) return;
       if (f.__yc && cfg.allow.indexOf(f.__yc.key) >= 0) return;
       if (!f.__yc) add('kritisch', TRACKERS.test(src) ? 'Iframe eines Tracking-/Google-Dienstes ohne Einwilligung' : 'Externes iframe ohne Kennzeichnung', src);
-      else if (f.__yc.auto) add('kritisch', 'iframe nur automatisch erkannt, Anfrage evtl. schon vor Einwilligung', src);
+      else if (!MEDIA_IN_MARKETING && f.__yc.cat === 'marketing' && (detect(src) || {}).cat === 'media') add('pr\u00fcfen', 'iframe steht noch auf data-yc="marketing". Seit 3.2 geh\u00f6ren Videos und Karten zu "media"', src);
+      if (f.__yc && f.__yc.auto) add('kritisch', 'iframe nur automatisch erkannt, Anfrage evtl. schon vor Einwilligung', src);
     });
     each(document.querySelectorAll('link[href*="fonts.googleapis.com"],link[href*="fonts.gstatic.com"],script[src*="webfont.js"]'), function (n) {
       add('kritisch', 'Google Fonts / WebFont Loader von Google-Servern', n.getAttribute('href') || n.getAttribute('src'));
@@ -797,6 +815,7 @@
     '.yc-led.yc-on{border:0;background:var(--yc-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--yc-accent) 28%,transparent)}' +
     '.yc-led.yc-want:not(.yc-on){border:1.5px dashed var(--yc-accent)}' +
     '.yc-leds-sm{grid-template-columns:repeat(2,6px);gap:3px;padding:0;background:none;border:0}' +
+    '.yc-leds-3{grid-template-columns:repeat(3,8px)}.yc-leds-sm.yc-leds-3{grid-template-columns:repeat(3,6px)}' +
     '.yc-leds-sm .yc-led{width:6px;height:6px}' +
     '.yc-leds-sm .yc-led.yc-on{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--yc-accent) 28%,transparent)}' +
 
