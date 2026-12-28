@@ -1,13 +1,84 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bernd's Cookie Consent</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YAAKA Consent – Demo</title>
+
+  <!-- 1. YAAKA Consent so früh wie möglich im <head> laden, damit iframes abgefangen werden -->
+  <script src="yaaka-consent.js"
+    data-lang="de"
+    data-privacy-url="#datenschutz"
+    data-imprint-url="#impressum"
+    data-color="#0073e6"
+    data-layout="box"
+    data-position="bottom-right"
+    data-policy-version="1"
+    data-float-button="true"></script>
+
+  <!-- 2. Statistik-Skript: wird erst nach Einwilligung ausgeführt -->
+  <script type="text/plain" data-yc="statistics">
+    window.__statsLoaded = true;
+    var el = document.getElementById('log'); if (el) el.textContent += 'Statistik-Skript wurde ausgeführt.\n';
+  </script>
+
+  <!-- 3. Marketing-Skript (z. B. Meta Pixel) -->
+  <script type="text/plain" data-yc="marketing">
+    window.__marketingLoaded = true;
+    var el2 = document.getElementById('log'); if (el2) el2.textContent += 'Marketing-Skript wurde ausgeführt.\n';
+  </script>
+
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; color: #1f2933; line-height: 1.55; }
+    h1 { font-size: 28px; }
+    code { background: #f1f4f7; padding: 2px 5px; border-radius: 4px; font-size: 90%; }
+    pre { background: #f1f4f7; padding: 14px; border-radius: 8px; overflow: auto; font-size: 13px; }
+    .demo-actions button { margin-right: 8px; margin-bottom: 8px; padding: 8px 14px; border-radius: 6px; border: 1px solid #c5ccd3; background: #fff; cursor: pointer; }
+    footer { margin-top: 60px; border-top: 1px solid #e5e9ed; padding-top: 16px; font-size: 14px; }
+    footer a { margin-right: 16px; }
+  </style>
 </head>
 <body>
-  <h1>Bernd's Cookie Consent</h1>
-  <p>Das Banner wird per Script geladen.</p>
-  <script src="./BCC_v1.0.js" defer></script>
+  <h1>YAAKA Consent – Demo</h1>
+  <p>Diese Seite zeigt das Banner, ein blockiertes YouTube-Video, eine blockierte Karte und zwei Skripte, die erst nach Einwilligung laufen. Mit <a href="?yc-audit">?yc-audit</a> meldet YAAKA Consent in der Konsole, was ohne Markierung lädt.</p>
+
+  <h2>Status</h2>
+  <pre id="status">Noch keine Entscheidung.</pre>
+  <pre id="log"></pre>
+
+  <div class="demo-actions">
+    <button type="button" data-yc-open>Einstellungen öffnen</button>
+    <button type="button" onclick="YC.reset()">Consent zurücksetzen</button>
+    <button type="button" onclick="YC.acceptAll()">Per API: alle akzeptieren</button>
+  </div>
+
+  <h2>YouTube-Embed (data-yc-src statt src)</h2>
+  <iframe width="560" height="315" data-yc-src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" data-yc="marketing" title="YouTube video" frameborder="0" allowfullscreen></iframe>
+
+  <h2>Google Maps (explizit markiert)</h2>
+  <iframe data-yc-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2512.3!2d7.5!3d50.9" data-yc="marketing" width="100%" height="300" style="border:0" loading="lazy"></iframe>
+
+  <h2>Einbindung</h2>
+<pre>&lt;script src="https://DEINE-DOMAIN/yaaka-consent.js"
+  data-lang="de"
+  data-privacy-url="/datenschutz"
+  data-imprint-url="/impressum"
+  data-color="#0073e6"&gt;&lt;/script&gt;
+
+&lt;script type="text/plain" data-yc="statistics" src="https://www.googletagmanager.com/gtag/js?id=G-XXXX"&gt;&lt;/script&gt;</pre>
+
+  <footer>
+    <a href="#impressum">Impressum</a>
+    <a href="#datenschutz">Datenschutz</a>
+    <a href="#" data-yc-open>Cookie-Einstellungen</a>
+  </footer>
+
+  <script>
+    function render(c) {
+      document.getElementById('status').textContent = c ? JSON.stringify(c, null, 2) : 'Noch keine Entscheidung.';
+    }
+    render(YC.get());
+    document.addEventListener('yc:consent', function (e) { render(e.detail.consent); });
+  </script>
 </body>
 </html>
