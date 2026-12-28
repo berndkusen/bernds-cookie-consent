@@ -129,8 +129,9 @@ Per API: `YC.audit()` liefert dieselbe Liste als Array. Empfehlung: vor jedem Li
 | Attribut | Standard | Bedeutung |
 |---|---|---|
 | `data-lang` | `de` (sonst `<html lang>`) | `de` oder `en` |
-| `data-privacy-url` | `/datenschutz` | Link zur Datenschutzerklärung |
-| `data-imprint-url` | leer | Link zum Impressum (optional) |
+| `data-tone` | `formal` | Anrede im Deutschen: `formal` (Sie) oder `informal` (Du). Englisch bleibt gleich |
+| `data-privacy-url` | `/datenschutz` | Link zur Datenschutzerklärung, gern mit Sprungmarke, z. B. `/rechtliches#datenschutz` |
+| `data-imprint-url` | leer | Link zum Impressum (optional), gern mit Sprungmarke |
 | `data-privacy-url-en`, `data-imprint-url-en` usw. | leer | Sprachabhängige Links, z. B. für Webflow-Lokalisierung mit `/de` und `/en`; gilt die Sprache aus `data-lang` bzw. `<html lang>` |
 | `data-allow` | leer | Dienst-IDs, die ohne Einwilligung laden dürfen, z. B. `recaptcha` |
 | `data-auto-block` | `true` | Automatisches Blockieren bekannter Dienste |
@@ -185,6 +186,10 @@ YC.on(function (consent) { /* wird sofort und bei jeder Änderung aufgerufen */ 
 document.addEventListener('yc:consent', function (e) { console.log(e.detail.consent, e.detail.services); });
 ```
 
+## Umstieg von 3.3.0 auf 3.3.1
+
+Neu ist `data-tone="informal"` für die Du-Form. Ohne die Angabe siezt das Banner wie bisher.
+
 ## Umstieg von 3.2 auf 3.3
 
 Ohne neue Angaben sieht das Banner aus wie bisher. Neu sind `data-radius`, `data-button-radius`, `data-button-color` und `data-button-text`. „Nur notwendige“, „Auswahl speichern“ und „Alle akzeptieren“ sehen immer gleich aus. „Auswahl speichern“ passt jetzt auch mit breiteren Schriften in eine Zeile.
@@ -205,7 +210,7 @@ Behoben: In Chrome blieben gekennzeichnete iframes leer, wenn die Einwilligung v
 Nach jeder Änderung an `public/yaaka-consent.js`, danach die Datei nach `dist/consent/` und `dist/webflow-cloud/` kopieren:
 
 ```sh
-(echo '/*! YAAKA Consent v3.3.0 | MIT | yaaka.io */'; npx terser@5.51.4 public/yaaka-consent.js -c passes=2 -m -f ascii_only=true,comments=false) > public/yaaka-consent.min.js
+(echo '/*! YAAKA Consent v3.3.1 | MIT | yaaka.io */'; npx terser@5.51.4 public/yaaka-consent.js -c passes=2 -m -f ascii_only=true,comments=false) > public/yaaka-consent.min.js
 ```
 
 ## Deployment mit IONOS Deploy Now

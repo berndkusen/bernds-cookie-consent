@@ -1,11 +1,12 @@
 /*!
- * YAAKA Consent v3.3.0
+ * YAAKA Consent v3.3.1
  * Leichtgewichtiges, DSGVO-orientiertes Consent-Banner für Webflow und statische Seiten.
  * https://yaaka.io · MIT License
  *
  * Einbindung (Webflow: Project Settings > Custom Code > Head Code, ganz oben):
  *   <script src="https://DEINE-DOMAIN/yaaka-consent.js"
  *     data-lang="de"
+ *     data-tone="informal"
  *     data-privacy-url="/datenschutz"
  *     data-imprint-url="/impressum"
  *     data-color="#0073e6"></script>
@@ -27,7 +28,7 @@
   'use strict';
   if (window.YC && window.YC.__loaded) return;
 
-  var VERSION = '3.3.0';
+  var VERSION = '3.3.1';
   var BRAND_NAME = 'YAAKA';
   var BRAND_URL = 'https://yaaka.io';
 
@@ -62,6 +63,7 @@
   var LKEY = LANG.charAt(0).toUpperCase() + LANG.slice(1); // data-privacy-url-en -> privacyUrlEn
   var cfg = {
     lang: LANG,
+    informal: ds.tone === 'informal',        // Du statt Sie; Vorgabe: formal
     privacyUrl: ds['privacyUrl' + LKEY] || ds.privacyUrl || '/datenschutz',
     imprintUrl: ds['imprintUrl' + LKEY] || ds.imprintUrl || '',
     color: ds.color || '#0073e6',
@@ -177,7 +179,15 @@
       }
     }
   };
-  var T = I18N[cfg.lang] || I18N.de;
+  // Du-Form: nur Texte, die von der Sie-Form oben abweichen. Alle anderen sprechen niemanden direkt an, Englisch kennt nur „you“.
+  var INFORMAL = {
+    de: {
+      intro: I18N.de.intro.replace('Sie k\u00f6nnen Ihre Auswahl', 'Du kannst deine Auswahl')
+    }
+  };
+  var TEXT_LANG = I18N[cfg.lang] ? cfg.lang : 'de';
+  var T = I18N[TEXT_LANG];
+  if (cfg.informal) keys(INFORMAL[TEXT_LANG]).forEach(function (k) { T[k] = INFORMAL[TEXT_LANG][k]; });
   if (MEDIA_IN_MARKETING) T.cats.marketing = T.cats.marketingMedia;
 
   /* ------------------------------------------------------------------ */
