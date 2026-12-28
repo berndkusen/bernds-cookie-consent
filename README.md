@@ -135,7 +135,11 @@ Per API: `YC.audit()` liefert dieselbe Liste als Array. Empfehlung: vor jedem Li
 | `data-allow` | leer | Dienst-IDs, die ohne Einwilligung laden dürfen, z. B. `recaptcha` |
 | `data-auto-block` | `true` | Automatisches Blockieren bekannter Dienste |
 | `data-webflow-maps` | `true` | Webflow-Map-Elemente automatisch in eine gesperrte Google-Maps-Karte mit Platzhalter umbauen |
-| `data-color` | `#0073e6` | Akzentfarbe für Buttons und Schalter |
+| `data-color` | `#0073e6` | Akzentfarbe für Schalter und Kontrollleuchten |
+| `data-radius` | wie bisher (Karte 16) | Rundung der Karte und der Platzhalter in Pixeln, 0 bis 32 |
+| `data-button-radius` | wie bisher (10) | Rundung der Buttons in Pixeln, `999` für ganz rund. Gilt auch für den schwebenden Button |
+| `data-button-color` | neutral | Fläche von „Nur notwendige“ und „Alle akzeptieren“, z. B. `#dd452f`. Immer für beide gleich |
+| `data-button-text` | passend zur Fläche | Schrift dieser Buttons. Unter einem Kontrast von 4,5:1 wird die Fläche so weit abgedunkelt oder aufgehellt, bis es reicht |
 | `data-theme` | `light` | `light` oder `dark` |
 | `data-layout` | `box` | `box` (Karte), `bar` (Leiste unten), `modal` (zentriert mit Abdunklung) |
 | `data-position` | `bottom-right` | `bottom-right`, `bottom-left`, `bottom-center` (nur bei `box`) |
@@ -181,6 +185,10 @@ YC.on(function (consent) { /* wird sofort und bei jeder Änderung aufgerufen */ 
 document.addEventListener('yc:consent', function (e) { console.log(e.detail.consent, e.detail.services); });
 ```
 
+## Umstieg von 3.2 auf 3.3
+
+Ohne neue Angaben sieht das Banner aus wie bisher. Neu sind `data-radius`, `data-button-radius`, `data-button-color` und `data-button-text`. „Nur notwendige“, „Auswahl speichern“ und „Alle akzeptieren“ sehen immer gleich aus. „Auswahl speichern“ passt jetzt auch mit breiteren Schriften in eine Zeile.
+
 ## Umstieg von 3.1 auf 3.2
 
 „Externe Medien“ (`media`) ist jetzt eine eigene Kategorie neben „Marketing“. Wer eine Karte sehen will, muss keine Werbung mehr zulassen.
@@ -197,7 +205,7 @@ Behoben: In Chrome blieben gekennzeichnete iframes leer, wenn die Einwilligung v
 Nach jeder Änderung an `public/yaaka-consent.js`, danach die Datei nach `dist/consent/` und `dist/webflow-cloud/` kopieren:
 
 ```sh
-(echo '/*! YAAKA Consent v3.2.0 | MIT | yaaka.io */'; npx terser@5.51.4 public/yaaka-consent.js -c passes=2 -m -f ascii_only=true,comments=false) > public/yaaka-consent.min.js
+(echo '/*! YAAKA Consent v3.3.0 | MIT | yaaka.io */'; npx terser@5.51.4 public/yaaka-consent.js -c passes=2 -m -f ascii_only=true,comments=false) > public/yaaka-consent.min.js
 ```
 
 ## Deployment mit IONOS Deploy Now
